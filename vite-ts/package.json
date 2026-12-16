@@ -39,6 +39,6 @@
     "vitest": "^5.1.0"
   },
   "dependencies": {
-    "motion": "^14.13.0"
+    "motion": "^15.0.2"
   }
 }
