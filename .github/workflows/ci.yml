@@ -2,7 +2,6 @@ name: CI
 
 # Self-contained on purpose: repos made from this template are public, and a public repo
 # cannot call a reusable workflow stored in a private repo (vincentwesley/house).
-# First run replaces the matrix with `dir: ['.']` once one starter is moved to the root.
 on:
   push:
     branches: [main]
@@ -19,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dir: [vite-ts, vite-react, astro-static, mv3-extension, worker-proxy]
+        dir: ['.']
     defaults:
       run:
         working-directory: ${{ matrix.dir }}

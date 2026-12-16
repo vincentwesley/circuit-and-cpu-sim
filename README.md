@@ -1,44 +1,61 @@
-# starters
+# Circuit & CPU Sim
 
-Self-contained project starters. Each folder has its own `package.json`, lockfile, tests, CI entry and docs. Node 24, npm, MIT.
+Build a computer from one NAND gate up to an 8-bit CPU, one level at a time, then write assembly and run it on the CPU you built while every wire lights up.
 
-| Folder | What it is |
+![The NOT level, built from one NAND gate and passing its tests](docs/screenshots/level-not-dark.png)
+
+## How it plays
+- **18 levels in 5 chapters:** Logic (NOT, AND, OR, XOR), Arithmetic (half adder, full adder, 8-bit adder, subtractor, incrementer), Choosing (mux, ALU, jump condition), Memory (latch, flip-flop, register, counter) and Computer (instruction decoder, the whole CPU).
+- **Build:** each level starts with NAND plus the chips you made before. Drag from an output dot to an input dot (or click one dot, then the other). Double-click a chip, or focus it and press Enter, to look inside.
+- **Test:** the test bench tries every input it can (or a fixed set of edge cases and seeded random ones for wide chips) and lists the wrong rows first. The CPU level runs four sample programs on your gates and compares them with a reference emulator.
+- **Stuck?** Each level has a hint, a built-in circuit you can load, and a Skip button. Skipped levels use the built-in chip in later levels.
+- **Run programs:** write assembly (or load Count to 10, Fibonacci, Multiply 6 × 7, Countdown), then Step or Run at 1 to 1,000 ticks a second. You see Out, PC, A, the ROM and all 256 bytes of RAM, and you can open any chip inside the running computer to watch its signals.
+
+![Fibonacci running on the gate-level CPU](docs/screenshots/run-dark.png)
+
+### The CPU
+8-bit data, 16-bit instructions, 256 words of ROM, 256 bytes of RAM, one register (A) and an output register. About 1,200 NAND gates in the built-in version.
+
+| Bits | Meaning |
 |---|---|
-| `vite-ts/` | Vite + TypeScript app. House style kit (dark default, light toggle, self-hosted fonts), credits card, Vitest, Playwright + axe, strict CSP in `public/_headers`, `wrangler.jsonc` for Workers static assets. |
-| `vite-react/` | Vite + React 19 + Tailwind v4, shadcn-ready (Kokonut UI, bklit-ui and Watermelon UI registries in `components.json`, shadcn variables mapped to house tokens), Motion, same tests and CSP as `vite-ts`. |
-| `astro-static/` | Astro static site (content/marketing). Same house kit imported from `src/` (no `public/_house` copy), external `theme-init.js`, `assetsInlineLimit: 0`, strict CSP + HSTS in `public/_headers`, `wrangler.jsonc` for Workers static assets, Vitest, Playwright + axe, size budgets. |
-| `mv3-extension/` | Chrome Manifest V3 side-panel extension. esbuild + TypeScript, house styling and credits card, Vitest, `npm run zip` for the Web Store. Only the `sidePanel` permission. |
-| `worker-proxy/` | Cloudflare Worker that proxies one upstream API. Key hidden as the `API_KEY` secret, Cache API caching, per-IP rate limit, CORS allow-list. No UI. |
+| 15 | 1 = jump |
+| 14-12 | ALU op (B, A+B, A−B, AND, OR, XOR, A, NOT A), or for a jump: jump if A < 0, A = 0, A > 0 |
+| 11 | B comes from RAM[operand] instead of the operand itself |
+| 10, 9, 8 | load A, write A to RAM[operand], load Out |
+| 7-0 | operand: a number, a RAM address or a jump target |
 
-## Pick one
-- Content or marketing site, no client state: `astro-static`.
-- Interactive web app: `vite-ts` (React or shadcn UI kits: `vite-react`).
-- Chrome extension: `mv3-extension`. API proxy or secret-hiding backend: `worker-proxy`.
+Assembly: `ldi n`, `ld addr`, `st addr`, `add/sub/and/or/xor addr`, `addi/subi/andi/ori/xori n`, `not`, `out`, `outi n`, `nop`, `jmp/jz/jnz/jlt/jle/jgt/jge label`, `hlt`, labels (`loop:`), `.equ name n`, `.word n`, `;` comments; numbers in decimal, `0x` hex or `0b` binary. The full table is under Instructions on the Run page.
 
-Deploy default is Cloudflare Workers static assets (`wrangler.jsonc`); Pages is legacy. Tiers for checks: root `CLAUDE.md` section 4.
+## Screenshots
+| | |
+|---|---|
+| ![Home](docs/screenshots/home-dark.png) | ![Inside the running computer (light theme)](docs/screenshots/run-cpu-light.png) |
+| ![The NOT level at 375 px](docs/screenshots/level-not-375-dark.png) | |
 
-## Keep the kit in sync
-Kit files (`tokens.css`, `components.css`, `pixel/`, `icons/`, `js/`, `credits/`, `fonts/`) are copies of `_house`. Never patch a copy: diff it (`git diff --no-index --stat <_house path> <copy path>`) and re-copy, following `_house/UPGRADING.md` (sections 4 and 5).
-
-## Use one
-
-GitHub "Use this template" → new **public** repo, then give Claude a project name and description: the First run steps in `CLAUDE.md` keep one starter at the root and delete the rest. Web apps deploy to Cloudflare Workers static assets (`wrangler.jsonc`, every file under 25 MiB); there is no Actions deploy workflow.
-
-From a local clone instead: `new-project` copies a single folder (not the whole repo) into the new project, then renames it (`package.json` name, `repository`, the `{{PROJECT}}` placeholder in the credits card, `docs/`), runs `git init` with the one project identity, and installs with `npm ci --ignore-scripts` semantics.
-
-By hand:
+## Develop
+Node 24 (`.nvmrc`), npm only.
 
 ```bash
-cp -r vite-ts ../my-app && cd ../my-app
-npm install --ignore-scripts
-npm run typecheck && npm run lint && npm test && npm run build
+npm ci --ignore-scripts
+npm run dev          # local dev server
+npm run check        # typecheck + lint + unit tests
+npm run build        # dist/
+npm run test:e2e     # Playwright: game flows, axe in both themes, 375 px, reduced motion
 ```
 
-Every folder passes `typecheck`, `lint`, `test` and `build`. `vite-ts`, `vite-react` and `astro-static` also pass their e2e (Playwright, axe). CI (`.github/workflows/ci.yml`) is self-contained (repos made from this template are public and cannot call workflows in a private repo) and runs one matrix job per folder.
+First e2e run needs `npx playwright install chromium` (or set `PW_CHROMIUM` to a Chromium you already have).
 
-## Provided as is
+Code map: `src/sim/` is the simulator (chips, levels, netlist compiler, event-driven engine, test bench), `src/cpu/` the assembler, reference emulator and sample programs, `src/app/` the UI. The simulator and CPU code is pure TypeScript with unit tests in `tests/`.
 
-No warranty. Nothing here runs install-time scripts. See each folder's README for the secrets and network calls it needs. Licence: MIT (`LICENSE`); the credits card art is not MIT (`NOTICE.md`); third-party material is in `THIRD_PARTY_NOTICES.md`.
+## Deploy
+Static site. Cloudflare Pages through its Git integration (build command `npm run build`, output `dist`) or Workers static assets (`wrangler.jsonc`). `public/_headers` ships a strict CSP: no external hosts, no inline scripts. There is no deploy workflow in GitHub Actions.
 
-## Credits
-Designed and built by Vin, Vin's Atelier (https://vwesley.dev). Logo by @portus_workstation / @wason25_pz (Instagram); the logo is all rights reserved (see NOTICE.md), not covered by the MIT licence.
+## Secrets, data and network
+None. The app makes no network calls and has no analytics or accounts. It keeps your progress (built circuits, skipped levels, drafts, your program) and the theme choice in this browser's `localStorage` only. To delete it, clear this site's data in your browser.
+
+## Licence and credits
+Code under the MIT licence (`LICENSE`). The credits art and the Vin's Atelier logo are all rights reserved (see `NOTICE.md`). Third-party code and fonts: `THIRD_PARTY_NOTICES.md`.
+
+Designed and built by Vin, Vin's Atelier (https://vwesley.dev).
+
+Provided as is, with no warranty.

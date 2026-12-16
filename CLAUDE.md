@@ -1,13 +1,15 @@
 # CLAUDE.md (Vincent Wesley, cloud sessions)
 
-## First run (only while `vite-ts/`, `vite-react/`, `astro-static/`, `mv3-extension/` and `worker-proxy/` still exist at the repo root)
-This repo is a template of five starters. When I give you a project name and description, do this before anything else, without asking:
-1. Pick the starter that fits (vite-ts = plain web app, vite-react = React web app or anything wanting Kokonut UI / bklit-ui / Watermelon UI / shadcn components, astro-static = content/static site, mv3-extension = Chrome extension, worker-proxy = API proxy Worker). Default to vite-ts.
-2. Move that starter's contents to the repo root, delete the other starter folders and the monorepo README, and keep `.claude/`, `.github/workflows/ci.yml` and `.github/workflows/automerge.yml` (automerge merges `claude/*` PRs once CI passes; never delete either or rename the CI workflow, which must stay named `CI`).
-3. Merge the starter's CLAUDE.md into this file, then delete this whole "First run" section.
-4. Replace `{{PROJECT}}` and the `package.json` name/repository with the project name. In `.github/workflows/ci.yml` change the matrix to `dir: ['.']` (keep it self-contained: a public repo cannot call workflows in the private `vincentwesley/house`). In `.github/dependabot.yml` keep one `npm` entry with `directory: /` plus the `github-actions` entry. Add `.claude` to the ESLint ignores.
-5. Build the MVP from my description. If I gave no must-haves, keep it to the smallest useful version.
-6. Run typecheck + lint + test + build, update `docs/next-session.md`, commit, open a PR, and report in 2 lines.
+## Project: Circuit & CPU Sim
+Build a computer from NAND gates up to an 8-bit CPU through 18 levels, then run assembly on it with the signals shown. Vite + TypeScript, house style kit, credits card. Runs entirely in the browser; no network calls.
+- Read `docs/next-session.md` first, then `docs/PLAN.md` and `docs/DECISIONS.md`.
+- Node 24, npm only, commit `package-lock.json`, install with `npm ci --ignore-scripts`. No install-time scripts.
+- Checks that must stay green: `npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e` (in cloud sessions set `PW_CHROMIUM` to a preinstalled Chromium for e2e).
+- Dark is the default; light only via the toggle. Reuse `hs-` classes from `src/tokens.css`.
+- Keep `public/_headers` strict: no inline scripts, no third-party hosts.
+- Saved progress lives in localStorage `circuit-cpu-sim.v1`; never wipe or reshape it without a migration (`src/app/store.ts#parse`).
+- Simulator core (`src/sim/`, `src/cpu/`) is pure and unit-tested; the UI is in `src/app/`. The only primitive is NAND (plus ROM/RAM/constants/splitters at the levels that give them).
+- Tracker rule (Vin, Dec 15): whenever we work on anything, the project sheet is always up to date. At the end of every session, before you report, update that project's row in its source tab (Focus Projects, Autopilot Projects or IRL & Robotics): status, next step, open PRs and progress toward Done when. Never edit the Now or Shipped & Upkeep tabs.
 
 ## Who
 Vincent Wesley (GitHub: vincentwesley).
@@ -39,7 +41,7 @@ Public repos get free minutes, but keep CI quiet anyway:
 - Dark by default, even with no JS and the OS set to light (bg `#11150e`, accent `#4fe0a0`). Mint light theme only via toggle (`data-theme="light"`). Secondary accents: peach `#e9a07f`, lavender `#a996e0`.
 - Fonts, self-hosted (no runtime Google Fonts): Space Grotesk (headings), Inter (body), Silkscreen (pixel labels), JetBrains Mono (code/stats). Ship their `OFL.txt`.
 - Glowing pixel-frame cards, square corners, offset-shadow buttons, firefly accents, springy motion, all respecting `prefers-reduced-motion`. Reuse `hs-` classes from `tokens.css`.
-- Every UI ends with the starter's credits card; replace `{{PROJECT}}` with the project name.
+- Every UI ends with the starter's credits card.
 - Animation: use Motion (`motion` package, motion.dev, already in vite-ts) for springs and transitions; anime.js only if Motion can't do it. Gate every animation on `prefers-reduced-motion`.
 - React UI kits (Kokonut UI, bklit-ui charts, Watermelon UI; shadcn registries, MIT) only in the `vite-react` starter, which has Tailwind and the shadcn setup. Restyle anything used to the house tokens; never in plain vite-ts.
 
@@ -73,7 +75,7 @@ Commit it with the session's work. Skip this only when the session changed nothi
 
 ## Done when
 
-Each starter (vite-ts, mv3-extension, worker-proxy) creates a working repo with passing CI from the template; change starters only when a new project hits a real gap.
+Live at a public URL where you build up from a NAND gate to an 8-bit CPU through levels and run assembly on it with signals shown, with a README and a demo GIF.
 
 Once this is met, the project is finished: don't add features or polish, only fix real bugs.
 
