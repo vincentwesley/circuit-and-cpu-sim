@@ -1,0 +1,56 @@
+name: CI
+
+# Self-contained on purpose: repos made from this template are public, and a public repo
+# cannot call a reusable workflow stored in a private repo (vincentwesley/house).
+# First run replaces the matrix with `dir: ['.']` once one starter is moved to the root.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [vite-ts, vite-react, astro-static, mv3-extension, worker-proxy]
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Identity check (only vincentwesley and Dependabot commits)
+        working-directory: .
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ -n "$BASE_REF" ]; then range="origin/$BASE_REF..HEAD"; else range="HEAD^!"; fi
+          bad=$(git log --no-merges --format='%ae' "$range" \
+            | grep -v -x -F -e '221810966+vincentwesley@users.noreply.github.com' \
+                       -e '49699333+dependabot[bot]@users.noreply.github.com' || true)
+          if [ -n "$bad" ]; then echo "Unexpected commit author email(s):"; echo "$bad" | sort -u; exit 1; fi
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: ${{ matrix.dir }}/.nvmrc
+          cache: npm
+          cache-dependency-path: ${{ matrix.dir }}/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck --if-present
+      - run: npm run lint --if-present
+      - run: npm test --if-present
+      - run: npm run build --if-present
+      - name: Install Playwright browsers
+        if: ${{ hashFiles(format('{0}/playwright.config.*', matrix.dir)) != '' }}
+        run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e --if-present
+        env:
+          CI: "true"

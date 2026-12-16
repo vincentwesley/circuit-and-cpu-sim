@@ -1,0 +1,37 @@
+{
+  "name": "mv3-extension-starter",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chrome MV3 side-panel starter with esbuild, TypeScript, Vitest and the house style kit.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Vin, Vin's Atelier (https://vwesley.dev)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vincentwesley/starters.git",
+    "directory": "mv3-extension"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && node scripts/build.mjs",
+    "zip": "npm run build && node scripts/zip.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "knip": "knip"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/chrome": "^0.3.7",
+    "@types/node": "^24.19.2",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.14.0",
+    "fflate": "^0.8.3",
+    "knip": "^6.45.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.72.2",
+    "vitest": "^5.1.0"
+  }
+}

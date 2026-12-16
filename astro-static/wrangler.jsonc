@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "{{WORKER_NAME}}",
+  "compatibility_date": "{{COMPATIBILITY_DATE}}",
+  // Pure static site (Workers static assets). Deploy: `npx wrangler deploy` after `npm run build`.
+  // dist/_headers and dist/_redirects (copied from public/) apply to assets. Add "main" + "run_worker_first" only if a Worker serves /api/*.
+  "assets": {
+    "directory": "dist",
+    "not_found_handling": "404-page",
+    "html_handling": "drop-trailing-slash"
+  }
+}

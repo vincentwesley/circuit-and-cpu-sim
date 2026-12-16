@@ -1,0 +1,7 @@
+# Cloudflare _redirects: `from to [status]`, one per line (see tests/redirects.test.ts).
+#
+# WARNING: wrangler.jsonc sets html_handling "drop-trailing-slash", so the platform already maps /x/ to /x.
+# Never add a `/x/ /x` rule: it caused a production redirect loop. The unit test fails if you do.
+#
+# Example (keep commented until needed):
+# /old-page /new-page 301

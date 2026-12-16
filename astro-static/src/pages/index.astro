@@ -1,0 +1,31 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="{{PROJECT}}">
+  <section aria-labelledby="h-hero">
+    <p class="hs-eyebrow">Starter</p>
+    <h1 id="h-hero">{"{{PROJECT}}"}</h1>
+    <p>{"{{ONE_LINE_PURPOSE}}"}</p>
+    <p><a class="hs-btn" href="#cards">{"{{CALL_TO_ACTION}}"}</a></p>
+  </section>
+  <ul class="grid" id="cards">
+    <li>
+      <article class="hs-card" tabindex="0">
+        <h2>{"{{CARD_TITLE}}"}</h2>
+        <p>{"{{CARD_TEXT}}"}</p>
+      </article>
+    </li>
+    <li>
+      <article class="hs-card hs-brand brand-example" tabindex="0">
+        <h2><span class="hs-brand__icon" aria-hidden="true"></span> {"{{BRAND_NAME}}"}</h2>
+        <p>{"{{BRAND_TEXT}}"}</p>
+      </article>
+    </li>
+    <li>
+      <article class="hs-card hs-pending">
+        <span class="hs-chip">Coming soon</span>
+        <h2>{"{{PENDING_TITLE}}"}</h2>
+      </article>
+    </li>
+  </ul>
+</Base>

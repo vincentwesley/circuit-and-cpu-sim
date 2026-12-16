@@ -1,0 +1,44 @@
+{
+  "name": "vite-ts-starter",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vite + TypeScript starter with the house style kit, Vitest, Playwright and axe.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Vin, Vin's Atelier (https://vwesley.dev)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vincentwesley/starters.git",
+    "directory": "vite-ts"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check": "npm run typecheck && npm run lint && npm test",
+    "check:budgets": "node scripts/check-budgets.mjs",
+    "knip": "knip"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.0",
+    "@types/node": "^24.19.2",
+    "eslint": "^10.14.0",
+    "knip": "^6.45.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.72.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.0"
+  },
+  "dependencies": {
+    "motion": "^14.13.0"
+  }
+}
