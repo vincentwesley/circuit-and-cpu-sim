@@ -2,7 +2,7 @@
 
 Build a computer from one NAND gate up to an 8-bit CPU, one level at a time, then write assembly and run it on the CPU you built while every wire lights up.
 
-![The NOT level, built from one NAND gate and passing its tests](docs/screenshots/level-not-dark.png)
+![Demo: wiring NOT from one NAND gate and passing its tests, then running Fibonacci on the gate-level CPU](docs/screenshots/demo.gif)
 
 ## How it plays
 - **18 levels in 5 chapters:** Logic (NOT, AND, OR, XOR), Arithmetic (half adder, full adder, 8-bit adder, subtractor, incrementer), Choosing (mux, ALU, jump condition), Memory (latch, flip-flop, register, counter) and Computer (instruction decoder, the whole CPU).
@@ -30,7 +30,7 @@ Assembly: `ldi n`, `ld addr`, `st addr`, `add/sub/and/or/xor addr`, `addi/subi/a
 | | |
 |---|---|
 | ![Home](docs/screenshots/home-dark.png) | ![Inside the running computer (light theme)](docs/screenshots/run-cpu-light.png) |
-| ![The NOT level at 375 px](docs/screenshots/level-not-375-dark.png) | |
+| ![The NOT level at 375 px](docs/screenshots/level-not-375-dark.png) | ![The NOT level, built from one NAND gate and passing its tests](docs/screenshots/level-not-dark.png) |
 
 ## Develop
 Node 24 (`.nvmrc`), npm only.

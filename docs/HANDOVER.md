@@ -10,7 +10,7 @@
 
 ## Not done, and why
 - Public URL: deploying is Vin's call (Cloudflare Pages through Git).
-- Demo GIF: best recorded from the live site; the cloud browser can make one later from the deployed URL.
+- Demo GIF: `docs/screenshots/demo.gif`, recorded Dec 18 with playwright-core in a headless Chromium against `vite preview` of the built site (NOT level wiring + tests, then Fibonacci at 60 ticks a second), 8 fps frames turned into a 64-colour GIF with ffmpeg.
 
 ## Needs Vin
 See `docs/NEEDS-VIN.md`.
