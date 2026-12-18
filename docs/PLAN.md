@@ -8,6 +8,6 @@ Goal (tracker row 2D-12, Done when): live at a public URL where you build up fro
 3. CPU: instruction set, assembler, reference emulator, sample programs; gate-level CPU matches the emulator. Done.
 4. UI: home and level map, circuit editor (wire, move, undo, keyboard), Try it panel, Run page with step / run / speed, ROM, RAM, and drill-down into any chip with signal pulses. Done.
 5. Quality: axe clean in both themes, 375 px, reduced motion, e2e flows. Done.
-6. Ship: Cloudflare Pages (Vin), demo GIF, tick Done when. Open.
+6. Ship: Cloudflare Pages (Vin), demo GIF (done Dec 18), tick Done when. Open.
 
 Out of scope (stop at Done when): sharing circuits, more chips or levels, a compiler, sound, accounts.
