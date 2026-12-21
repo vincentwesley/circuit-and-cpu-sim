@@ -2,8 +2,8 @@
 
 ## Status
 - Status: In review
-- Updated: 2026-12-18
-- This session (Dec 18): recorded the demo GIF (`docs/screenshots/demo.gif`, 800 px, about 11 s, 250 KB: wiring NOT from one NAND and passing its tests, then Fibonacci on the gate-level CPU) in a headless Chromium against the built site, and put it at the top of the README. Draft PR into #9's branch. Dec 16: built the whole MVP (18 levels, test bench, assembler, Run page with live signals).
+- Updated: 2026-12-21
+- This session (21 Dec, manager): added `.devpulse.json` so the DevPulse hub shows a one-line description and a cover picture for this project (the repo has no GitHub description). Earlier (Dec 18): recorded the demo GIF (`docs/screenshots/demo.gif`, 800 px, about 11 s, 250 KB: wiring NOT from one NAND and passing its tests, then Fibonacci on the gate-level CPU) in a headless Chromium against the built site, and put it at the top of the README. Draft PR into #9's branch. Dec 16: built the whole MVP (18 levels, test bench, assembler, Run page with live signals).
 - Next step: Vin merges the GIF draft PR into #9's branch, then #9, and connects Cloudflare Pages (the last Done when item).
 - Waiting on Vin: merge the PR, Cloudflare Pages setup (steps in the Duet Mailbox).
 
