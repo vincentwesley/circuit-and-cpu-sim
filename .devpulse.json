@@ -1,0 +1,6 @@
+{
+  "showcase": {
+    "tagline": "Build a computer from one NAND gate up to an 8-bit CPU, then write assembly and run it while every wire lights up.",
+    "image": "docs/screenshots/run-dark.png"
+  }
+}

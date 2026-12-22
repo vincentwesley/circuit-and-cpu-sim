@@ -1,0 +1,115 @@
+import { describe, expect, it } from "vitest";
+import { chip, chips } from "../src/sim/chips";
+import { check } from "../src/sim/checks";
+import { Sim } from "../src/sim/engine";
+import { ORDER, partsFor } from "../src/sim/levels";
+import { compile } from "../src/sim/netlist";
+import { hasReference, reference } from "../src/sim/reference";
+import { assemble } from "../src/cpu/assembler";
+import { Emulator } from "../src/cpu/emulator";
+import { SAMPLES } from "../src/cpu/programs";
+
+const builtin = (id: string) => reference(id);
+
+describe("built-in circuits", () => {
+  const ids = Object.values(chips).filter((c) => !c.primitive).map((c) => c.id);
+  it.each(ids)("%s passes its own tests", (id) => {
+    const r = check(id, builtin);
+    expect(r.error).toBeUndefined();
+    expect(r.failed).toBe(0);
+    expect(r.passed).toBe(true);
+  });
+
+  it("every level only uses parts it is allowed to", () => {
+    for (const id of ORDER) {
+      const allowed = new Set(partsFor(id));
+      for (const p of reference(id).parts) expect(allowed.has(p.chip), `${id} uses ${p.chip}`).toBe(true);
+    }
+  });
+
+  it("every non-primitive chip has a built-in circuit", () => {
+    for (const c of Object.values(chips)) if (!c.primitive) expect(hasReference(c.id)).toBe(true);
+  });
+});
+
+describe("simulator", () => {
+  it("a NOT wired into itself is reported as unstable", () => {
+    const r = check("not", builtin, {
+      parts: [{ id: "x", chip: "nand", x: 0, y: 0 }],
+      wires: [
+        { from: { part: "x", pin: "out" }, to: { part: "x", pin: "a" } },
+        { from: { part: "x", pin: "out" }, to: { part: "x", pin: "b" } },
+        { from: { part: "x", pin: "out" }, to: { part: "", pin: "out" } },
+      ],
+    });
+    expect(r.passed).toBe(false);
+    expect(r.error).toMatch(/never settles/);
+  });
+
+  it("an empty circuit fails cleanly", () => {
+    const r = check("and", builtin, { parts: [], wires: [] });
+    expect(r.passed).toBe(false);
+    expect(r.error).toBeUndefined();
+  });
+
+  it("the CPU is built from NAND gates only", () => {
+    const sim = new Sim(compile("computer", builtin));
+    expect(sim.gateCount).toBeGreaterThan(500);
+    expect(sim.gateCount).toBeLessThan(5000);
+  });
+});
+
+describe("assembler and emulator", () => {
+  it("assembles every sample without errors", () => {
+    for (const s of SAMPLES) expect(assemble(s.source).errors, s.name).toEqual([]);
+  });
+
+  it("runs Fibonacci", () => {
+    const e = new Emulator(assemble(SAMPLES.find((s) => s.id === "fib")!.source).words);
+    e.run();
+    expect(e.halted).toBe(true);
+    expect(e.outs).toEqual([1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233]);
+  });
+
+  it("counts, multiplies and counts down", () => {
+    const run = (id: string) => {
+      const e = new Emulator(assemble(SAMPLES.find((s) => s.id === id)!.source).words);
+      e.run();
+      return e.outs;
+    };
+    expect(run("count")).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(run("mul")).toEqual([42]);
+    expect(run("countdown")).toEqual([5, 4, 3, 2, 1, 0, 255]);
+  });
+
+  it("reports errors with line numbers", () => {
+    const r = assemble("ldi 1\nfoo 3\nld nowhere\naddi 300\n");
+    expect(r.errors.map((e) => e.line)).toEqual([2, 3, 4]);
+  });
+
+  it("the gate-level CPU matches the emulator on Fibonacci", () => {
+    const words = assemble(SAMPLES.find((s) => s.id === "fib")!.source).words;
+    const sim = new Sim(compile("computer", builtin));
+    sim.loadRom(words);
+    sim.set({ rst: 1 });
+    sim.tick();
+    sim.set({ rst: 0 });
+    const outs: number[] = [];
+    const ldOut = sim.net.probes.get(findPath(sim, "decoder"))!.ldOut;
+    for (let t = 0; t < 400; t++) {
+      const writing = sim.get(ldOut);
+      sim.tick();
+      if (writing) outs.push(sim.outputs().out);
+    }
+    expect(outs.slice(0, 13)).toEqual([1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233]);
+  });
+});
+
+function findPath(sim: Sim, kind: string): string {
+  for (const [path, k] of sim.net.kinds) if (k === kind && !path.includes("/")) return path;
+  throw new Error(`no ${kind}`);
+}
+
+it("chip lookup throws on unknown ids", () => {
+  expect(() => chip("nope")).toThrow();
+});
