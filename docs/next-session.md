@@ -2,9 +2,9 @@
 
 ## Status
 - Status: In review
-- Updated: 2026-12-21
-- This session (21 Dec, manager): added `.devpulse.json` so the DevPulse hub shows a one-line description and a cover picture for this project (the repo has no GitHub description). Earlier (Dec 18): recorded the demo GIF (`docs/screenshots/demo.gif`, 800 px, about 11 s, 250 KB: wiring NOT from one NAND and passing its tests, then Fibonacci on the gate-level CPU) in a headless Chromium against the built site, and put it at the top of the README. Draft PR into #9's branch. Dec 16: built the whole MVP (18 levels, test bench, assembler, Run page with live signals).
-- Next step: Vin merges the GIF draft PR into #9's branch, then #9, and connects Cloudflare Pages (the last Done when item).
+- Updated: 2026-12-22
+- This session (22 Dec, builder): bug hunt and saved-progress tests (draft PR off main). Saved progress could be lost three ways, now fixed: two open tabs wrote over each other (a level solved in one tab came back unsolved after the other saved); text this version couldn't read was written over by the next save (now kept once under `circuit-cpu-sim.v1.backup`, and a save from a newer version is never written over); code typed on the Run page was kept only after pressing Assemble. Saved wires are now checked too (a broken wire used to crash the level page).
+- Next step: Vin merges the bug-hunt draft, then connects Cloudflare Pages (the last Done when item).
 - Waiting on Vin: merge the PR, Cloudflare Pages setup (steps in the Duet Mailbox).
 
 ## Before anything
@@ -14,7 +14,7 @@
 ## How to work here
 - Checks: `npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e`. In a cloud session set `PW_CHROMIUM=<path to chromium>` for e2e.
 - Commit only as `vincentwesley <221810966+vincentwesley@users.noreply.github.com>`. Keep PRs in draft (automerge merges `claude/*` PRs once CI passes and they leave draft).
-- Saved progress is localStorage `circuit-cpu-sim.v1`. Never wipe it; reshape only through `parse()` in `src/app/store.ts` with a test.
+- Saved progress is localStorage `circuit-cpu-sim.v1`. Never wipe it; reshape only through `read()`/`parse()` in `src/app/store.ts` with a test (`tests/store.test.ts`). Every save reads the latest stored copy first (`update()`), so tabs can't undo each other; text that couldn't be read is kept once in `circuit-cpu-sim.v1.backup`.
 
 ## Current state
 - Done when: "live at a public URL where you build up from a NAND gate to an 8-bit CPU through levels and run assembly on it with signals shown, with a README and a demo GIF."
