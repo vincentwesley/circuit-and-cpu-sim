@@ -2,8 +2,9 @@
 
 ## Status
 - Status: In review
-- Updated: 2026-12-22
-- This session (22 Dec, builder): bug hunt and saved-progress tests (draft PR off main). Saved progress could be lost three ways, now fixed: two open tabs wrote over each other (a level solved in one tab came back unsolved after the other saved); text this version couldn't read was written over by the next save (now kept once under `circuit-cpu-sim.v1.backup`, and a save from a newer version is never written over); code typed on the Run page was kept only after pressing Assemble. Saved wires are now checked too (a broken wire used to crash the level page).
+- Updated: 2026-12-23
+- 23 Dec (builder, same draft): labels named `constructor` or `__proto__` were refused ("already defined") and `jmp constructor` with no such label assembled to address 0 with no error; the symbol table has no prototype now (unit test). New test: every instruction the ROM view disassembles assembles back to the same word. 49 unit, 74 e2e.
+- 22 Dec (builder): bug hunt and saved-progress tests (draft PR off main). Saved progress could be lost three ways, now fixed: two open tabs wrote over each other (a level solved in one tab came back unsolved after the other saved); text this version couldn't read was written over by the next save (now kept once under `circuit-cpu-sim.v1.backup`, and a save from a newer version is never written over); code typed on the Run page was kept only after pressing Assemble. Saved wires are now checked too (a broken wire used to crash the level page).
 - Next step: Vin merges the bug-hunt draft, then connects Cloudflare Pages (the last Done when item).
 - Waiting on Vin: merge the PR, Cloudflare Pages setup (steps in the Duet Mailbox).
 
