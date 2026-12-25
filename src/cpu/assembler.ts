@@ -67,7 +67,8 @@ function parseNumber(s: string): number | undefined {
 
 export function assemble(source: string): AsmResult {
   const errors: AsmError[] = [];
-  const symbols: Record<string, number> = {};
+  // No prototype: names like "constructor" or "__proto__" are ordinary labels, not Object's own properties.
+  const symbols: Record<string, number> = Object.create(null) as Record<string, number>;
   interface Ins {
     line: number;
     op: string;

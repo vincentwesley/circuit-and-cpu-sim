@@ -5,7 +5,7 @@ import { Sim } from "../src/sim/engine";
 import { ORDER, partsFor } from "../src/sim/levels";
 import { compile } from "../src/sim/netlist";
 import { hasReference, reference } from "../src/sim/reference";
-import { assemble } from "../src/cpu/assembler";
+import { MNEMONICS, assemble, disassemble } from "../src/cpu/assembler";
 import { Emulator } from "../src/cpu/emulator";
 import { SAMPLES } from "../src/cpu/programs";
 
@@ -85,6 +85,26 @@ describe("assembler and emulator", () => {
   it("reports errors with line numbers", () => {
     const r = assemble("ldi 1\nfoo 3\nld nowhere\naddi 300\n");
     expect(r.errors.map((e) => e.line)).toEqual([2, 3, 4]);
+  });
+
+  it("the ROM view's disassembly assembles back to the same word", () => {
+    for (const m of MNEMONICS) {
+      const operands = m.arg === "none" ? [""] : m.arg === "value" ? ["-128", "-1", "0", "7", "255"] : ["0", "9", "255"];
+      for (const o of operands) {
+        const w = assemble(`${m.name} ${o}`).words[0];
+        expect(assemble(disassemble(w)).words[0], `${m.name} ${o}`).toBe(w);
+      }
+    }
+  });
+
+  it("names that match Object's built-in properties are ordinary labels", () => {
+    const ok = assemble("constructor:\n  ldi 1\n__proto__:\n  out\n  jmp constructor\n  jmp __proto__\n");
+    expect(ok.errors).toEqual([]);
+    expect(ok.symbols.constructor).toBe(0);
+    expect(ok.symbols.__proto__).toBe(1);
+    expect(ok.words.slice(2)).toEqual([assemble("jmp 0").words[0], assemble("jmp 1").words[0]]);
+    // an undefined name is an error, even one that Object.prototype has
+    expect(assemble("ld constructor\nld tostring\n").errors.map((e) => e.line)).toEqual([1, 2]);
   });
 
   it("the gate-level CPU matches the emulator on Fibonacci", () => {

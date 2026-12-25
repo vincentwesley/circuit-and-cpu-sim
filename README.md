@@ -2,6 +2,8 @@
 
 Build a computer from one NAND gate up to an 8-bit CPU, one level at a time, then write assembly and run it on the CPU you built while every wire lights up.
 
+**Live:** not yet; it will be at https://circuit-and-cpu-sim.pages.dev (until then: `npm ci --ignore-scripts && npm run dev`) · **Stage:** finished; only real bugs get fixed
+
 ![Demo: wiring NOT from one NAND gate and passing its tests, then running Fibonacci on the gate-level CPU](docs/screenshots/demo.gif)
 
 ## How it plays
