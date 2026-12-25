@@ -1,8 +1,9 @@
 # Next session
 
 ## Status
-- Status: In review
-- Updated: 2026-12-23
+- Status: Shipped
+- Updated: 2026-12-25
+- 25 Dec (builder, Inbox 359): Status says Shipped: circuit-and-cpu-sim.pages.dev has been live in production since 22 Dec (the manager read it in Cloudflare). What waits on Vin stays on its line.
 - 23 Dec (builder, same draft): labels named `constructor` or `__proto__` were refused ("already defined") and `jmp constructor` with no such label assembled to address 0 with no error; the symbol table has no prototype now (unit test). New test: every instruction the ROM view disassembles assembles back to the same word. 49 unit, 74 e2e.
 - 22 Dec (builder): bug hunt and saved-progress tests (draft PR off main). Saved progress could be lost three ways, now fixed: two open tabs wrote over each other (a level solved in one tab came back unsolved after the other saved); text this version couldn't read was written over by the next save (now kept once under `circuit-cpu-sim.v1.backup`, and a save from a newer version is never written over); code typed on the Run page was kept only after pressing Assemble. Saved wires are now checked too (a broken wire used to crash the level page).
 - Next step: Vin merges the bug-hunt draft, then connects Cloudflare Pages (the last Done when item).
