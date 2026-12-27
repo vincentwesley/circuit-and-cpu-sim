@@ -185,3 +185,8 @@ a.tile:hover { border-color: var(--accent); }
 .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; list-style: none; padding: 0; margin: 0; }
 .crumbs li + li::before { content: "›"; margin-right: 0.3rem; color: var(--fg-muted); }
 .crumbs [aria-current] { font-weight: 600; }
+
+/* Windows contrast themes replace every background and drop shadows: what is chosen or drawn as a small shape is redrawn with the theme's own colours. */
+@media (forced-colors: active) {
+  .hs-btn--ghost[aria-pressed="true"], .bit.is-on { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
+}

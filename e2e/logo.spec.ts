@@ -208,3 +208,25 @@ test.describe("drag hint", () => {
     await expect(link(page)).toHaveAttribute("title", "Drag sideways to resize");
   });
 });
+
+// Windows contrast themes replace every background and drop shadows, so a choice that is only a background would vanish.
+test("in a contrast theme every chosen button, tab and the logo size look different from the rest", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await open(page);
+  const same = await page.evaluate(() => {
+    const look = (e: Element) => [getComputedStyle(e).backgroundColor, getComputedStyle(e).outlineStyle].join();
+    const out: string[] = [];
+    const kinds: [string, (e: Element) => boolean][] = [
+      ["[aria-pressed]", (e) => e.getAttribute("aria-pressed") === "true"],
+      ["[role=tab]", (e) => e.getAttribute("aria-selected") === "true"],
+      [".logo-pick label", (e) => !!e.querySelector("input:checked")],
+    ];
+    for (const [sel, chosen] of kinds)
+      for (const on of [...document.querySelectorAll(sel)].filter((e) => chosen(e) && e.checkVisibility())) {
+        const off = [...(on.closest("ul, ol, [role=tablist], .logo-pick, div")?.querySelectorAll(sel) ?? [])].find((e) => !chosen(e));
+        if (off && look(off) === look(on)) out.push(`${sel}: ${on.textContent!.trim().slice(0, 30)}`);
+      }
+    return { out, logo: document.querySelectorAll(".logo-pick input:checked").length };
+  });
+  expect(same).toEqual({ out: [], logo: 1 });
+});
