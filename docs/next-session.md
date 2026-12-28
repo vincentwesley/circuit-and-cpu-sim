@@ -2,7 +2,8 @@
 
 ## Status
 - Status: Shipped
-- Updated: 2026-12-27
+- Updated: 2026-12-29
+- 29 Dec (builder, Inbox 548): with a phone's text at 200% (Android's largest) on a 360px screen, the header links, level tiles, chapter cards, the Run page's table and register list and the logo picker ran past the edge. They now wrap (a block for very large text at the end of src/style.css, plus minmax(min(100%, ...)) in the grids). Test: e2e/text-200.spec.ts. Reading-help spacing at 320px and a Tab / Shift+Tab walk found nothing. 49 unit, 84 e2e.
 - 27 Dec (builder, Inbox 399): with a Windows contrast theme on, the pressed buttons, bits that are on and the chosen logo size looked like the rest; redrawn with the theme's own colours at the end of src/style.css and src/brand/logo.css (test in e2e/logo.spec.ts). Anything new that is only a background or a shadow needs a line there.
 - 25 Dec (builder, Inbox 359): Status says Shipped: circuit-and-cpu-sim.pages.dev has been live in production since 22 Dec (the manager read it in Cloudflare). What waits on Vin stays on its line.
 - 23 Dec (builder, same draft): labels named `constructor` or `__proto__` were refused ("already defined") and `jmp constructor` with no such label assembled to address 0 with no error; the symbol table has no prototype now (unit test). New test: every instruction the ROM view disassembles assembles back to the same word. 49 unit, 74 e2e.
