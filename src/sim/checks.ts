@@ -172,10 +172,7 @@ function checkComputer(resolve: Resolver, circuit?: Circuit): Result {
     try {
       const sim = new Sim(net);
       gates = sim.gateCount;
-      sim.loadRom(words);
-      sim.set({ rst: 1 });
-      sim.tick();
-      sim.set({ rst: 0 });
+      sim.resetComputer(words);
       let wrote = false;
       let bad = false;
       for (let t = 0; t < 600 && !emu.halted; t++) {

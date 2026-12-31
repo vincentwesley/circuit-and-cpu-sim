@@ -125,6 +125,45 @@ describe("assembler and emulator", () => {
   });
 });
 
+describe("the gate-level CPU and the emulator agree", () => {
+  // Found 31 Dec 2026: the reset tick ran the program's first instruction once, so a program starting with
+  // "addi 1" counted from 2 on the gate-level CPU and from 1 in the emulator.
+  it("a program that starts with addi 1 counts from 1", () => {
+    const words = assemble("loop: addi 1\nout\njmp loop").words;
+    const sim = new Sim(compile("computer", builtin));
+    sim.resetComputer(words);
+    expect(sim.outputs().out).toBe(0);
+    const outs: number[] = [];
+    for (let t = 0; t < 9; t++) {
+      const writes = !!(words[t % 3] & 0x100);
+      sim.tick();
+      if (writes) outs.push(sim.outputs().out);
+    }
+    expect(outs).toEqual([1, 2, 3]);
+  });
+
+  it("on 300 random programs, tick for tick (every instruction word, jumps inside the program)", () => {
+    const net = compile("computer", builtin);
+    let seed = 7;
+    const rand = () => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 2 ** 32);
+    for (let p = 0; p < 300; p++) {
+      const n = 1 + Math.floor(rand() * 40);
+      const words = Array.from({ length: n }, () =>
+        rand() < 0.15 ? 0x8000 | (Math.floor(rand() * 8) << 12) | Math.floor(rand() * n) : Math.floor(rand() * 0x8000),
+      );
+      const emu = new Emulator(words);
+      const sim = new Sim(net);
+      sim.resetComputer(words);
+      for (let t = 0; t < 200; t++) {
+        emu.step();
+        sim.tick();
+        expect(sim.outputs().out, `program ${p}, tick ${t + 1}`).toBe(emu.out);
+        expect([...sim.ram], `program ${p}, tick ${t + 1}`).toEqual([...emu.ram]);
+      }
+    }
+  });
+});
+
 function findPath(sim: Sim, kind: string): string {
   for (const [path, k] of sim.net.kinds) if (k === kind && !path.includes("/")) return path;
   throw new Error(`no ${kind}`);

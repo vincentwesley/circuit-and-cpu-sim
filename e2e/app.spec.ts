@@ -50,6 +50,14 @@ test("run the Fibonacci sample on the gate-level CPU", async ({ page }) => {
   await expect(page.locator(".out-list li")).toHaveText(["1", "1", "2", "3", "5", "8", "13", "21", "34", "55", "89", "144", "233"]);
 });
 
+test("a program that starts by changing A counts from its first step (the reset runs no instruction)", async ({ page }) => {
+  await page.goto("/#/run");
+  await page.getByRole("textbox", { name: /Assembly program/ }).fill("loop: addi 1\nout\njmp loop\n");
+  await page.getByRole("button", { name: "Assemble" }).click();
+  for (let i = 0; i < 9; i++) await page.getByRole("button", { name: "Step" }).click();
+  await expect(page.locator(".out-list li")).toHaveText(["1", "2", "3"]);
+});
+
 test("assembler errors name the line", async ({ page }) => {
   await page.goto("/#/run");
   await page.getByRole("textbox", { name: /Assembly program/ }).fill("ldi 1\nfoo 2\n");

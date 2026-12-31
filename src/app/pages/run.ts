@@ -124,10 +124,7 @@ export function run(root: HTMLElement): () => void {
     if (!sim) return paint(false);
     try {
       sim.ram.fill(0);
-      sim.loadRom(words);
-      sim.set({ rst: 1 });
-      sim.tick();
-      sim.set({ rst: 0 });
+      sim.resetComputer(words);
     } catch (e) {
       error = e instanceof UnstableError ? e.message : String(e);
     }
