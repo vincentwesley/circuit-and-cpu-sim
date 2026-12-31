@@ -178,6 +178,19 @@ export class Sim {
     this.settle();
   }
 
+  /**
+   * Resets a computer and loads its program. The reset tick runs with an empty ROM (every word a nop), so it
+   * changes no register or RAM: with the program already in, the reset tick ran the first instruction once,
+   * and a program that starts with addi 1 began at 2 (the emulator, and the player, start at 0 with nothing done).
+   */
+  resetComputer(words: ArrayLike<number>): void {
+    this.loadRom([]);
+    this.set({ rst: 1 });
+    this.tick();
+    this.set({ rst: 0 });
+    this.loadRom(words);
+  }
+
   loadRom(words: ArrayLike<number>): void {
     this.rom.fill(0);
     for (let i = 0; i < Math.min(256, words.length); i++) this.rom[i] = words[i];

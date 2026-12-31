@@ -43,6 +43,18 @@ export function run(root: HTMLElement): () => void {
 
   const source = h("textarea", { class: "asm", spellcheck: false, rows: 18, "aria-label": "Assembly program", "aria-describedby": "asm-help" }) as HTMLTextAreaElement;
   source.value = p.program ?? SAMPLES[1].source;
+  // Typed code is saved as you go (it used to be saved only by Assemble, so leaving the page lost it).
+  let saveTimer = 0;
+  const saveSource = () => {
+    clearTimeout(saveTimer);
+    saveTimer = 0;
+    if (source.value !== (progress().program ?? SAMPLES[1].source)) saveProgram(source.value);
+  };
+  source.addEventListener("input", () => {
+    clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(saveSource, 400);
+  });
+  addEventListener("pagehide", saveSource);
   const errors = h("ul", { class: "asm-errors", "aria-live": "polite" });
   const outBig = h("output", { class: "out-big", "aria-live": "off" }, "–");
   const outSigned = h("p", { class: "out-signed" });
@@ -112,10 +124,7 @@ export function run(root: HTMLElement): () => void {
     if (!sim) return paint(false);
     try {
       sim.ram.fill(0);
-      sim.loadRom(words);
-      sim.set({ rst: 1 });
-      sim.tick();
-      sim.set({ rst: 0 });
+      sim.resetComputer(words);
     } catch (e) {
       error = e instanceof UnstableError ? e.message : String(e);
     }
@@ -298,5 +307,9 @@ export function run(root: HTMLElement): () => void {
   if (top.parts.length === 0) error = "Your computer has no parts yet.";
   assembleNow();
   showPath("");
-  return stop;
+  return () => {
+    stop();
+    saveSource();
+    removeEventListener("pagehide", saveSource);
+  };
 }

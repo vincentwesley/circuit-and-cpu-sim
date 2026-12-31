@@ -193,3 +193,8 @@ html[data-logo="long"] .studio-signoff .brand-logo {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
+
+/* Windows contrast themes replace every background and drop shadows: what is chosen or drawn as a small shape is redrawn with the theme's own colours. */
+@media (forced-colors: active) {
+  .studio-signoff .logo-pick label:has(input:checked) { forced-color-adjust: none; color: HighlightText; background: Highlight; box-shadow: none; }
+}

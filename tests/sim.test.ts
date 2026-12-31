@@ -5,7 +5,7 @@ import { Sim } from "../src/sim/engine";
 import { ORDER, partsFor } from "../src/sim/levels";
 import { compile } from "../src/sim/netlist";
 import { hasReference, reference } from "../src/sim/reference";
-import { assemble } from "../src/cpu/assembler";
+import { MNEMONICS, assemble, disassemble } from "../src/cpu/assembler";
 import { Emulator } from "../src/cpu/emulator";
 import { SAMPLES } from "../src/cpu/programs";
 
@@ -87,6 +87,26 @@ describe("assembler and emulator", () => {
     expect(r.errors.map((e) => e.line)).toEqual([2, 3, 4]);
   });
 
+  it("the ROM view's disassembly assembles back to the same word", () => {
+    for (const m of MNEMONICS) {
+      const operands = m.arg === "none" ? [""] : m.arg === "value" ? ["-128", "-1", "0", "7", "255"] : ["0", "9", "255"];
+      for (const o of operands) {
+        const w = assemble(`${m.name} ${o}`).words[0];
+        expect(assemble(disassemble(w)).words[0], `${m.name} ${o}`).toBe(w);
+      }
+    }
+  });
+
+  it("names that match Object's built-in properties are ordinary labels", () => {
+    const ok = assemble("constructor:\n  ldi 1\n__proto__:\n  out\n  jmp constructor\n  jmp __proto__\n");
+    expect(ok.errors).toEqual([]);
+    expect(ok.symbols.constructor).toBe(0);
+    expect(ok.symbols.__proto__).toBe(1);
+    expect(ok.words.slice(2)).toEqual([assemble("jmp 0").words[0], assemble("jmp 1").words[0]]);
+    // an undefined name is an error, even one that Object.prototype has
+    expect(assemble("ld constructor\nld tostring\n").errors.map((e) => e.line)).toEqual([1, 2]);
+  });
+
   it("the gate-level CPU matches the emulator on Fibonacci", () => {
     const words = assemble(SAMPLES.find((s) => s.id === "fib")!.source).words;
     const sim = new Sim(compile("computer", builtin));
@@ -102,6 +122,45 @@ describe("assembler and emulator", () => {
       if (writing) outs.push(sim.outputs().out);
     }
     expect(outs.slice(0, 13)).toEqual([1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233]);
+  });
+});
+
+describe("the gate-level CPU and the emulator agree", () => {
+  // Found 31 Dec 2026: the reset tick ran the program's first instruction once, so a program starting with
+  // "addi 1" counted from 2 on the gate-level CPU and from 1 in the emulator.
+  it("a program that starts with addi 1 counts from 1", () => {
+    const words = assemble("loop: addi 1\nout\njmp loop").words;
+    const sim = new Sim(compile("computer", builtin));
+    sim.resetComputer(words);
+    expect(sim.outputs().out).toBe(0);
+    const outs: number[] = [];
+    for (let t = 0; t < 9; t++) {
+      const writes = !!(words[t % 3] & 0x100);
+      sim.tick();
+      if (writes) outs.push(sim.outputs().out);
+    }
+    expect(outs).toEqual([1, 2, 3]);
+  });
+
+  it("on 300 random programs, tick for tick (every instruction word, jumps inside the program)", () => {
+    const net = compile("computer", builtin);
+    let seed = 7;
+    const rand = () => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 2 ** 32);
+    for (let p = 0; p < 300; p++) {
+      const n = 1 + Math.floor(rand() * 40);
+      const words = Array.from({ length: n }, () =>
+        rand() < 0.15 ? 0x8000 | (Math.floor(rand() * 8) << 12) | Math.floor(rand() * n) : Math.floor(rand() * 0x8000),
+      );
+      const emu = new Emulator(words);
+      const sim = new Sim(net);
+      sim.resetComputer(words);
+      for (let t = 0; t < 200; t++) {
+        emu.step();
+        sim.tick();
+        expect(sim.outputs().out, `program ${p}, tick ${t + 1}`).toBe(emu.out);
+        expect([...sim.ram], `program ${p}, tick ${t + 1}`).toEqual([...emu.ram]);
+      }
+    }
   });
 });
 

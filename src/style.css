@@ -42,13 +42,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero__cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.25rem 0; }
 .hero__facts { display: flex; flex-wrap: wrap; gap: 0.6rem; list-style: none; padding: 0; margin: 0; }
 .how { margin: 1.5rem 0; }
-.how__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem; padding: 0; margin: 0; list-style: none; counter-reset: how; }
+.how__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0.75rem; padding: 0; margin: 0; list-style: none; counter-reset: how; }
 .how__list li { counter-increment: how; padding: 0.9rem 1rem; background: var(--bg-elev); box-shadow: var(--pix); }
 .how__list li::before { content: counter(how, decimal-leading-zero); display: block; font: 400 0.8rem var(--font-label); color: var(--accent); margin-bottom: 0.3rem; }
 .levels { margin: 1.5rem 0; }
-.chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+.chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
 .tiles { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; gap: 0.4rem; }
-.tile { display: grid; grid-template-columns: 2rem 1fr auto; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.35rem 0.6rem; color: var(--fg); text-decoration: none; background: var(--bg); border: 1px solid var(--border-soft, var(--border)); }
+.tile { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.35rem 0.6rem; color: var(--fg); text-decoration: none; background: var(--bg); border: 1px solid var(--border-soft, var(--border)); }
 a.tile:hover { border-color: var(--accent); }
 .tile__n { font: 0.8rem var(--font-mono); color: var(--fg-muted); }
 .tile__st { font: 0.7rem var(--font-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-muted); }
@@ -153,7 +153,7 @@ a.tile:hover { border-color: var(--accent); }
   .run { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .run-cpu { grid-column: 1 / -1; }
 }
-.run-code, .run-machine, .run-cpu { display: grid; gap: 0.6rem; align-content: start; min-width: 0; }
+.run-code, .run-machine, .run-cpu { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; align-content: start; min-width: 0; }
 .run-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .run select { min-height: 44px; padding: 0.3rem 0.5rem; background: var(--bg); border: 1px solid var(--border-strong, var(--border)); }
 .asm { width: 100%; min-height: 18rem; resize: vertical; padding: 0.6rem; background: var(--bg); border: 1px solid var(--border-strong, var(--border)); font: 0.9rem/1.45 var(--font-mono); tab-size: 8; }
@@ -185,3 +185,22 @@ a.tile:hover { border-color: var(--accent); }
 .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; list-style: none; padding: 0; margin: 0; }
 .crumbs li + li::before { content: "›"; margin-right: 0.3rem; color: var(--fg-muted); }
 .crumbs [aria-current] { font-weight: 600; }
+
+/* Windows contrast themes replace every background and drop shadows: what is chosen or drawn as a small shape is redrawn with the theme's own colours. */
+@media (forced-colors: active) {
+  .hs-btn--ghost[aria-pressed="true"], .bit.is-on { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
+}
+
+/* Very large text (a phone's text setting turned up: from about 120% on a 360px screen): rows wrap and long words break
+   instead of running off the side. At normal sizes none of this applies. */
+@media (max-width: 18.99rem) {
+  .top__nav { flex-wrap: wrap; }
+  .top__nav a { white-space: normal; }
+  .tile { grid-template-columns: 2rem minmax(0, 1fr); }
+  .tile__st { grid-column: 2; }
+  .hs-eyebrow { white-space: normal; }
+  :where(h1, h2, h3, p, li, a, label, button, dd, dt) { overflow-wrap: anywhere; }
+  .studio-signoff .logo-pick { flex-wrap: wrap; border-radius: 1.5rem; }
+  :where(input, select, textarea) { max-width: 100%; }
+  .tt th, .tt td { white-space: normal; overflow-wrap: anywhere; padding-inline: 0.3rem; } /* wide tables wrap their cells to fit */
+}
