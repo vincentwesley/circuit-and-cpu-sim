@@ -157,11 +157,15 @@ describe("the gate-level CPU and the emulator agree", () => {
       for (let t = 0; t < 200; t++) {
         emu.step();
         sim.tick();
-        expect(sim.outputs().out, `program ${p}, tick ${t + 1}`).toBe(emu.out);
-        expect([...sim.ram], `program ${p}, tick ${t + 1}`).toEqual([...emu.ram]);
+        // 60,000 comparisons: call expect only on a mismatch, so it reports the first one without the cost of 120,000 matchers.
+        if (sim.outputs().out !== emu.out || sim.ram.some((v, i) => v !== emu.ram[i])) {
+          expect(sim.outputs().out, `program ${p}, tick ${t + 1}`).toBe(emu.out);
+          expect([...sim.ram], `program ${p}, tick ${t + 1}`).toEqual([...emu.ram]);
+        }
       }
     }
-  });
+    // A slow or busy machine takes several seconds here (3.3 s on GitHub, 5.5 s in a 4-core cloud box): more room than vitest's 5 s default.
+  }, 30_000);
 });
 
 function findPath(sim: Sim, kind: string): string {
